@@ -1,0 +1,48 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.DS_Store
+
+# Build Tool - Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+# If you prefer to ignore Maven Wrapper:
+#!.mvn/wrapper
+
+# Build Tool - Gradle
+.gradle/
+build/
+
+# Node.js - Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/*.log
+frontend/.editorconfig
+frontend/.browserslistrc
+
+# Logs
+*.log
+logs/
+
+# Secrets and Env
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Other
+bin/
+out/
+temp/
+tmp/

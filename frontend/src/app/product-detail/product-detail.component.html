@@ -1,0 +1,148 @@
+<header class="section-header">
+  <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 12px;">
+    <button class="glass" routerLink="/"
+      style="padding: 8px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-light);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <div class="stock-pill">Configuration du Produit</div>
+  </div>
+  <h1 *ngIf="product">{{ product.name }}</h1>
+  <h1 *ngIf="!product && loading" class="skeleton" style="height: 38px; width: 300px; border-radius: 4px;"></h1>
+</header>
+
+<div *ngIf="!loading && loadError" class="alert">{{ loadError }}</div>
+
+<div class="pro-grid" *ngIf="product && !orderResponse" style="grid-template-columns: 1.2fr 1fr; align-items: start;">
+  <!-- Product Showcase -->
+  <section class="pro-card">
+    <div class="product-thumb" style="aspect-ratio: 16/9; margin-bottom: 32px;">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5">
+        <path
+          d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+        </path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+    </div>
+
+    <div style="margin-bottom: 32px;">
+      <h2 style="font-size: 20px; margin-bottom: 12px;">Spécifications Techniques</h2>
+      <p style="color: var(--text-secondary); font-size: 15px; line-height: 1.7;">
+        {{ product.description }}
+      </p>
+    </div>
+
+    <div
+      style="padding-top: 24px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div class="form-label">Prix Unitaire</div>
+        <div class="price-luxe">{{ product.price | number: '1.2-2' }} <span
+            style="font-size: 14px; color: var(--text-muted)">MAD</span></div>
+      </div>
+      <div style="text-align: right;">
+        <div class="form-label">Inventaire</div>
+        <div style="font-weight: 700; color: var(--accent);">{{ product.stock }} unités disponibles</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Form -->
+  <section class="pro-card">
+    <h2 style="font-size: 20px; margin-bottom: 8px;">Configuration du Déploiement</h2>
+    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 32px;">Définissez vos paramètres pour cette
+      commande.</p>
+
+    <div *ngIf="orderError" class="alert">{{ orderError }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-field">
+          <label class="form-label">Prénom</label>
+          <input class="form-input" type="text" formControlName="firstName" placeholder="Imad">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Nom</label>
+          <input class="form-input" type="text" formControlName="lastName" placeholder="El Alami">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">Point d'accès (Email)</label>
+        <input class="form-input" type="email" formControlName="email" placeholder="contact@luxe.io">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 16px;">
+        <div class="form-field">
+          <label class="form-label">Quantité</label>
+          <input class="form-input" type="number" min="1" formControlName="quantity">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Moyen de Paiement</label>
+          <select class="form-input" formControlName="paymentMethod">
+            <option value="CARD">Passerelle Sécurisée (Carte)</option>
+            <option value="PAYPAL">Électronique (PayPal)</option>
+            <option value="CASH">Standard (Espèces)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Price Summary -->
+      <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 24px 0;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: var(--text-muted); font-size: 13px;">Valeur du Marché</span>
+          <span style="font-weight: 600;">{{ total | number: '1.2-2' }} MAD</span>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-light);">
+          <span style="font-weight: 700; font-size: 15px;">Coût Total</span>
+          <span style="font-weight: 800; font-size: 18px; color: var(--primary);">{{ total | number: '1.2-2' }}
+            MAD</span>
+        </div>
+      </div>
+
+      <button class="pro-btn" type="submit" [disabled]="submitting" style="width: 100%; height: 50px;">
+        {{ submitting ? 'Autorisation en cours...' : 'Finaliser le Déploiement' }}
+      </button>
+    </form>
+  </section>
+</div>
+
+<!-- Order Receipt -->
+<section *ngIf="orderResponse" style="max-width: 600px; margin: 0 auto;">
+  <div class="pro-card" style="text-align: center;">
+    <div
+      style="width: 56px; height: 56px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 24px; margin-bottom: 12px;">Transaction Autorisée</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 32px;">Commande #{{ orderResponse.orderId }} traitée avec
+      succès : <span class="stock-pill">{{ orderResponse.orderStatus }}</span></p>
+
+    <div class="glass"
+      style="padding: 24px; text-align: left; margin-bottom: 32px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid var(--border-light);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <span style="color: var(--text-muted);">Montant Réglé</span>
+        <span style="font-weight: 700;">{{ orderResponse.totalAmount | number: '1.2-2' }} MAD</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-muted);">Résultat Plateforme</span>
+        <span style="color: var(--accent); font-weight: 700;">{{ orderResponse.paymentStatus }}</span>
+      </div>
+    </div>
+
+    <div
+      style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 8px; text-align: left; border-left: 4px solid var(--primary); margin-bottom: 32px;">
+      <p style="margin: 0; font-size: 14px; color: var(--text-secondary);">{{ orderResponse.message }}</p>
+    </div>
+
+    <button class="pro-btn" routerLink="/" style="width: 100%;">
+      Retour à la Boutique
+    </button>
+  </div>
+</section>
